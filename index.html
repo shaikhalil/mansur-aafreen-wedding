@@ -30,6 +30,11 @@
     --cream:#f8f0dc; --cream-dim:#e6d7b8; --ink:#4a2410;
     --safe-b:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
     --safe-t:env(safe-area-inset-top,0px);
+    /* Reserved chrome zones: scene content lives strictly between them,
+       so no scene text can ever slide under the top controls or the
+       bottom bar (which holds the aher line). */
+    --top-zone:80px;
+    --bottom-bar-h:100px;
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
   html,body{height:100%;}
@@ -54,12 +59,16 @@
   .scene .veil{position:absolute; inset:0; pointer-events:none;
     background:linear-gradient(180deg, rgba(43,6,15,.18), transparent 26%, transparent 72%, rgba(29,3,10,.42));}
   .scene.dark .veil{background:radial-gradient(ellipse 78% 62% at 50% 46%, rgba(43,6,15,.34), rgba(29,3,10,.08) 70%),linear-gradient(180deg,rgba(43,6,15,.25),transparent 30%,transparent 70%,rgba(29,3,10,.5));}
-  .content{position:absolute; inset:0; z-index:3; pointer-events:none; display:flex; flex-direction:column; align-items:center;
-    text-align:center; padding:calc(30px + var(--safe-t)) 34px calc(150px + var(--safe-b));}
-  .content.center{justify-content:center; padding-top:calc(80px + var(--safe-t)); padding-bottom:calc(150px + var(--safe-b));}
-  .content.top{justify-content:flex-start; padding-top:calc(max(9dvh,96px) + var(--safe-t));}
-  #finalScroll{padding-top:calc(84px + var(--safe-t)); padding-bottom:calc(156px + var(--safe-b));}
-  .content.scrollable{pointer-events:auto; padding-top:calc(52px + var(--safe-t)); overflow-y:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; justify-content:flex-start;}
+  /* Content box is physically inset between the top controls and the
+     bottom bar — it cannot extend under either, on any screen height. */
+  .content{position:absolute; left:0; right:0; z-index:3; pointer-events:none; display:flex; flex-direction:column; align-items:center;
+    text-align:center; top:calc(var(--top-zone) + var(--safe-t)); bottom:calc(var(--bottom-bar-h) + var(--safe-b));
+    padding:10px 34px 14px;}
+  .content>*{flex:none;}
+  .content.center{justify-content:safe center; padding-top:8px; padding-bottom:12px;}
+  .content.top{justify-content:flex-start; padding-top:max(2dvh,16px);}
+  #finalScroll{padding-top:8px; padding-bottom:16px;}
+  .content.scrollable{pointer-events:auto; padding-top:8px; overflow-y:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; justify-content:flex-start;}
   .content.scrollable::-webkit-scrollbar{display:none;}
 
   .anim{opacity:0;}
@@ -120,7 +129,7 @@
      InshaAllah line at the top and the address at the bottom stay inside
      the visible area (below the top controls, above the bottom nav)
      even on short phone screens, in English and Hindi. */
-  .content.center.nikah-content{padding-top:calc(78px + var(--safe-t)); padding-bottom:calc(150px + var(--safe-b));
+  .content.center.nikah-content{padding-top:6px; padding-bottom:10px;
     padding-left:24px; padding-right:24px;}
   .nikah-card{width:min(100%,342px); display:flex; flex-direction:column; align-items:center; text-align:center;
     padding:min(20px,2.6dvh) 16px min(18px,2.4dvh); border-radius:26px;
@@ -200,8 +209,8 @@
   .btn:focus-visible,.begin-btn:focus-visible,.ctl:focus-visible,.dot:focus-visible{outline:2px solid var(--gold-2); outline-offset:3px;}
   .dua-line{margin:14px auto 0; max-width:360px; font-family:"Cormorant Garamond",serif; font-style:italic; font-weight:600;
     font-size:17.5px; line-height:1.5; color:#fff6da; text-shadow:0 2px 16px rgba(74,10,26,.95),0 1px 3px rgba(74,10,26,.95);}
-  /* Final scene sits a little tighter so the dua ends above the aher footer line */
-  #finalScroll{padding-top:calc(70px + var(--safe-t));}
+  /* Final scene sits a little tighter so the dua fits above the bottom bar */
+  #finalScroll{padding-top:6px;}
   #finalScroll .monogram{font-size:clamp(36px,9.5vw,44px) !important;}
   #finalScroll .save-lab{font-size:clamp(20px,6vw,27px); margin-top:4px;}
   #finalScroll .save-date{margin-top:5px; font-size:14px;}
@@ -214,48 +223,56 @@
   #finalScroll .dua-line{margin-top:10px; font-size:16px; line-height:1.45;}
 
   #fx{position:absolute; inset:0; z-index:5; pointer-events:none;}
-  .progress{position:absolute; top:calc(14px + var(--safe-t)); left:16px; right:76px; z-index:8; display:flex; gap:6px;}
+  .progress{position:absolute; top:calc(10px + var(--safe-t)); left:16px; right:16px; z-index:8; display:flex; gap:6px;}
   .progress i{flex:1; height:3px; border-radius:3px; background:rgba(248,240,220,.32); overflow:hidden; position:relative;}
   .progress i b{position:absolute; inset:0; background:var(--gold-2); transform-origin:left; transform:scaleX(0);}
   .progress i.done b{transform:scaleX(1);}
   .progress i.now b{animation:fillBar var(--dur,6.5s) linear forwards;}
   .progress.paused i.now b{animation-play-state:paused;}
   @keyframes fillBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-  .top-ctls{position:absolute; top:calc(26px + var(--safe-t)); right:14px; z-index:9; display:flex; flex-direction:column; gap:10px;}
+  .top-ctls{position:absolute; top:calc(22px + var(--safe-t)); right:14px; z-index:9; display:flex; flex-direction:row; gap:10px;}
   .ctl{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;cursor:pointer;
     border:1px solid rgba(232,207,143,.7); color:var(--gold-2); background:rgba(43,6,15,.62); backdrop-filter:blur(6px);
     box-shadow:0 12px 28px rgba(0,0,0,.45); transition:background .18s ease, color .18s ease;}
   .ctl svg{width:21px;height:21px;}
   .ctl.on{color:#2b1a04; background:linear-gradient(180deg,#e2c274,#b98f35);}
   .ctl .waves{opacity:0; transition:opacity .25s;} .ctl.on .waves{opacity:1;}
-  .nav{position:absolute; left:0; right:0; bottom:calc(16px + var(--safe-b)); z-index:9;
-    display:flex; align-items:center; justify-content:space-between; padding:0 16px; pointer-events:none;}
-  .nav>*{pointer-events:auto;}
-  .arrow{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;cursor:pointer;
-    border:1px solid rgba(232,207,143,.65); color:var(--gold-2); background:rgba(43,6,15,.6); backdrop-filter:blur(6px);
+  /* Bottom bar: a solid, fixed-height strip that owns the bottom of the
+     screen. Row 1 is the aher line, row 2 is arrows + scene label + dots.
+     Scene content ends above this bar (see .content bottom inset), so
+     nothing floats over scene text. */
+  .bottom-bar{position:absolute; left:0; right:0; bottom:0; z-index:9;
+    height:calc(var(--bottom-bar-h) + var(--safe-b));
+    padding:8px 14px calc(8px + var(--safe-b));
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px;
+    background:linear-gradient(180deg,#3a0813,#1d030a);
+    border-top:1px solid rgba(201,162,75,.55);
+    box-shadow:0 -14px 34px rgba(0,0,0,.5);}
+  .aher-note{margin:0; white-space:nowrap; pointer-events:none; text-align:center;
+    font-family:"Cormorant Garamond",serif; font-style:italic; font-weight:600; font-size:16px; line-height:1.25;
+    color:var(--gold-3); padding:3px 16px 5px; border-radius:999px;
+    border:1px solid rgba(232,207,143,.55); background:rgba(109,18,38,.55);}
+  body.lang-hi .aher-note{font-family:"Tiro Devanagari Hindi",serif; font-style:normal; font-size:15px; padding-top:5px;}
+  .nav{width:100%; display:flex; align-items:center; justify-content:space-between;}
+  .arrow{width:46px;height:46px;flex:none;border-radius:50%;display:grid;place-items:center;cursor:pointer;
+    border:1px solid rgba(232,207,143,.65); color:var(--gold-2); background:rgba(43,6,15,.6);
     box-shadow:0 12px 28px rgba(0,0,0,.45); transition:opacity .25s ease, background .18s ease;}
   .arrow[disabled]{opacity:.32; pointer-events:none;}
   .arrow svg{width:22px;height:22px;}
-  .dots{display:flex; gap:9px; align-items:center; padding:12px 14px; border-radius:999px;
-    background:rgba(43,6,15,.55); border:1px solid rgba(232,207,143,.35); backdrop-filter:blur(6px);}
+  .nav-center{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; min-width:0; height:46px;}
+  .scene-tag{margin:0; white-space:nowrap; text-align:center; pointer-events:none;
+    font-size:10.5px; letter-spacing:.22em; text-transform:uppercase; color:rgba(248,240,220,.85); line-height:1.3;}
+  .tap-hint{margin:0; white-space:nowrap; text-align:center; pointer-events:none;
+    font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:#fff3d6; line-height:1.3;
+    animation:hintPulse 2.2s ease-in-out infinite;}
+  @keyframes hintPulse{0%,100%{opacity:.55}50%{opacity:1}}
+  .tap-hint.gone{display:none;}
+  .bottom-bar:has(.tap-hint:not(.gone)) .scene-tag{display:none;}
+  .dots{display:flex; gap:8px; align-items:center; padding:7px 12px; border-radius:999px;
+    background:rgba(43,6,15,.55); border:1px solid rgba(232,207,143,.35);}
   .dot{appearance:none; border:0; cursor:pointer; width:9px; height:9px; border-radius:50%; padding:0;
     background:rgba(248,240,220,.4); transition:all .35s ease;}
   .dot.active{width:26px; border-radius:6px; background:var(--gold-2); box-shadow:0 0 12px rgba(232,207,143,.8);}
-  .scene-tag{position:absolute; left:0; right:0; bottom:calc(70px + var(--safe-b)); z-index:8; text-align:center;
-    font-size:11px; letter-spacing:.34em; text-transform:uppercase; color:rgba(248,240,220,.85);
-    text-shadow:0 2px 10px rgba(0,0,0,.85); pointer-events:none; transition:opacity .5s ease;}
-  .aher-note{position:absolute; left:50%; transform:translateX(-50%); bottom:calc(90px + var(--safe-b)); z-index:8;
-    margin:0; white-space:nowrap; pointer-events:none; text-align:center;
-    font-family:"Cormorant Garamond",serif; font-style:italic; font-weight:600; font-size:15px; line-height:1.3;
-    color:var(--gold-3); padding:2px 14px 4px; border-radius:999px;
-    border:1px solid rgba(232,207,143,.55); background:rgba(43,6,15,.94);
-    box-shadow:0 10px 24px rgba(0,0,0,.45);}
-  body.lang-hi .aher-note{font-family:"Tiro Devanagari Hindi",serif; font-style:normal; font-size:14.5px; padding-top:4px;}
-  .tap-hint{position:absolute; left:0; right:0; bottom:calc(124px + var(--safe-b)); z-index:8; text-align:center;
-    font-size:12.5px; letter-spacing:.14em; text-transform:uppercase; color:#fff3d6; pointer-events:none;
-    text-shadow:0 2px 12px rgba(74,10,26,.95); animation:hintPulse 2.2s ease-in-out infinite; transition:opacity .5s;}
-  @keyframes hintPulse{0%,100%{opacity:.55}50%{opacity:1}}
-  .tap-hint.gone{opacity:0; animation:none;}
 
   .card-view{position:absolute; inset:0; z-index:20; background:rgba(20,2,8,.96); display:none; flex-direction:column;
     align-items:center; padding:calc(18px + var(--safe-t)) 16px calc(18px + var(--safe-b));}
@@ -281,12 +298,12 @@
   .zoom-scroll{flex:1; overflow:auto; -webkit-overflow-scrolling:touch; border-radius:12px;}
   .zoom-scroll img{display:block; width:100%; height:auto; border-radius:12px; cursor:zoom-in; transition:width .3s ease;}
   .zoom-view.zoomed .zoom-scroll img{width:220%; max-width:none; cursor:zoom-out;}
-  .toast{position:absolute; left:50%; bottom:calc(156px + var(--safe-b)); transform:translate(-50%,14px); z-index:40;
+  .toast{position:absolute; left:50%; bottom:calc(var(--bottom-bar-h) + 18px + var(--safe-b)); transform:translate(-50%,14px); z-index:40;
     opacity:0; pointer-events:none; background:#5a0e20; color:var(--cream); border:1px solid var(--gold);
     border-radius:999px; padding:11px 20px; font-size:14.5px; box-shadow:0 16px 36px rgba(0,0,0,.55);
     transition:opacity .3s ease, transform .3s ease; max-width:92%; text-align:center;}
   .toast.show{opacity:1; transform:translate(-50%,0);}
-  .lang-toggle{position:absolute; top:calc(28px + var(--safe-t)); left:14px; z-index:10; display:flex; padding:3px; gap:2px;
+  .lang-toggle{position:absolute; top:calc(22px + var(--safe-t)); left:14px; z-index:10; display:flex; padding:3px; gap:2px;
     border-radius:999px; border:1px solid rgba(232,207,143,.7); background:rgba(43,6,15,.66); backdrop-filter:blur(6px);
     box-shadow:0 12px 28px rgba(0,0,0,.45);}
   .lang-toggle button{appearance:none; border:0; cursor:pointer; background:transparent; color:var(--cream-dim);
@@ -323,20 +340,20 @@
   body.lang-hi .save-date{font-size:16.5px;}
   body.lang-hi .cell .lab{font-size:12px;}
   body.lang-hi .btn{font-size:14.5px; padding-left:8px; padding-right:8px;}
-  body.lang-hi .scene-tag{font-size:13.5px;}
-  body.lang-hi .tap-hint{font-size:14.5px;}
+  body.lang-hi .scene-tag{font-size:13px;}
+  body.lang-hi .tap-hint{font-size:12.5px;}
   body.lang-hi .cv-title{font-size:14.5px;}
 
   @media (max-width:400px){
     .content{padding-left:22px; padding-right:22px;}
-    .dots{gap:6px; padding:11px 10px;}
+    .dots{gap:6px; padding:7px 10px;}
     .arrow{width:44px; height:44px;}
-    .nav{padding:0 10px;}
+    .bottom-bar{padding-left:10px; padding-right:10px;}
   }
   @media (max-height:760px){
-    .content.center{padding-top:calc(74px + var(--safe-t)); padding-bottom:calc(148px + var(--safe-b));}
-    .content{padding-bottom:calc(148px + var(--safe-b));}
-    .content.center.nikah-content{padding-top:calc(72px + var(--safe-t)); padding-bottom:calc(148px + var(--safe-b));}
+    .content.center{padding-top:6px; padding-bottom:10px;}
+    .content{padding-bottom:10px;}
+    .content.center.nikah-content{padding-top:4px; padding-bottom:8px;}
     .bismillah{font-size:clamp(26px,7.4vw,34px); line-height:1.4;}
     .host{margin-top:12px; font-size:clamp(15px,4.4vw,18px);}
     .invite-line{margin-top:10px; line-height:1.85;}
@@ -364,10 +381,10 @@
     .await{margin-top:18px; font-size:clamp(19px,5.4vw,24px);}
     .call-lab{margin-top:18px;}
     .call-row{margin-top:11px;}
-    .content.top{padding-top:calc(max(7dvh,88px) + var(--safe-t));}
+    .content.top{padding-top:12px;}
     .monogram{font-size:clamp(54px,14.5vw,76px);}
     .begin-btn{margin-top:22px;}
-    #finalScroll{padding-top:calc(64px + var(--safe-t)); padding-bottom:calc(154px + var(--safe-b));}
+    #finalScroll{padding-top:6px; padding-bottom:14px;}
     #finalScroll .monogram{font-size:36px !important;}
     .save-lab{font-size:clamp(20px,6vw,26px); margin-top:6px;}
     .save-date{margin-top:5px;}
@@ -420,7 +437,7 @@
     body.lang-hi .call-lab{font-size:14px; line-height:1.55;}
     .call-row{margin-top:9px; gap:7px;}
     .call-num{min-height:42px; padding:8px 14px; font-size:15px;}
-    .content.top{padding-top:calc(max(6dvh,78px) + var(--safe-t));}
+    .content.top{padding-top:10px;}
     .guest{margin-bottom:8px;}
     body.lang-hi .guest{font-size:20px; line-height:1.5;}
     .monogram{font-size:min(clamp(50px,13.5vw,68px),9.5dvh);}
@@ -636,18 +653,22 @@
     <button type="button" id="langEnBtn" class="active" aria-pressed="true">English</button>
   </div>
 
-  <p class="tap-hint gone" id="tapHint">Swipe or tap to continue</p>
-  <p class="aher-note" id="aherNote">Please do not bring aher</p>
-  <p class="scene-tag" id="sceneTag" aria-live="polite"></p>
-  <nav class="nav" aria-label="Invitation scenes">
-    <button class="arrow" id="prevBtn" type="button" aria-label="Previous scene">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></svg>
-    </button>
-    <div class="dots" id="dots" role="tablist" aria-label="Choose scene"></div>
-    <button class="arrow" id="nextBtn" type="button" aria-label="Next scene">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></svg>
-    </button>
-  </nav>
+  <div class="bottom-bar">
+    <p class="aher-note" id="aherNote">Please do not bring aher</p>
+    <nav class="nav" aria-label="Invitation scenes">
+      <button class="arrow" id="prevBtn" type="button" aria-label="Previous scene">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></svg>
+      </button>
+      <div class="nav-center">
+        <p class="tap-hint gone" id="tapHint">Swipe or tap to continue</p>
+        <p class="scene-tag" id="sceneTag" aria-live="polite"></p>
+        <div class="dots" id="dots" role="tablist" aria-label="Choose scene"></div>
+      </div>
+      <button class="arrow" id="nextBtn" type="button" aria-label="Next scene">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></svg>
+      </button>
+    </nav>
+  </div>
 
   <div class="card-view" id="cardView" role="dialog" aria-modal="true" aria-label="Printed wedding card">
     <div class="cv-bar">
@@ -941,7 +962,6 @@
     progress.classList.toggle("paused", !playing);
     dots.forEach(function(d, i){ d.classList.toggle("active", i === current); });
     tag.textContent = scenes[current].getAttribute("data-tag");
-    tag.style.opacity = scenes[current].querySelector(".content.scrollable") ? "0" : "1";
     prevBtn.disabled = current === 0;
     nextBtn.disabled = current === TOTAL-1;
     pauseIcon.style.display = playing ? "" : "none";
@@ -1008,7 +1028,7 @@
   }, {passive:true});
   phone.addEventListener("click", function(e){
     if (!started) return;
-    if (e.target.closest("button, a, .panel, .card-view, .zoom-view, .nav, .top-ctls")) return;
+    if (e.target.closest("button, a, .panel, .card-view, .zoom-view, .bottom-bar, .top-ctls, .lang-toggle")) return;
     var r = phone.getBoundingClientRect();
     var x = (e.clientX - r.left) / r.width;
     if (x > 0.68) goTo(current+1, true);
